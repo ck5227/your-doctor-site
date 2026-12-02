@@ -6,7 +6,7 @@
   --soft-2: #E9E7E3;
   --text: #191917;
   --muted: #64625D;
-  --faint: #8F8C86;
+  --faint: #6E6B65; /* 在所有底色上對比 ≥ 4.5:1（WCAG AA） */
   --line: #E4E2DD;
   --line-strong: #191917;
   --ink: #1C1B19;
@@ -361,3 +361,16 @@ sup.ref a:hover { color: var(--text); }
 .related-top .related-link { background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); min-height: 40px; padding: 6px 16px; font-size: 14.5px; }
 .related-top .related-link:hover { background: var(--ink); color: #fff; }
 @media (max-width: 420px) { .related-top .related-link { width: auto; } }
+
+/* 症狀頁的靜態內容（JavaScript 載入前或失敗時顯示） */
+.static-page { padding-top: 28px; padding-bottom: 40px; }
+.static-page .level h2 { font-size: 20px; margin: 0 0 8px; padding: 0; border: 0; }
+
+/* 列印：只留內容，拿掉導覽和浮動按鈕 */
+@media print {
+  .site-header, .site-footer nav, .skip, .rf-bar, .rf-aside, .jump, .area-chips, .search, .em-pill, .related-card, .preview-banner { display: none !important; }
+  body { background: #fff; color: #000; font-size: 12pt; }
+  .sym-card, .level, .cause-group, .links li { box-shadow: none !important; break-inside: avoid; }
+  a { color: #000; }
+  .sources a::after { content: ""; }
+}

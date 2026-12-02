@@ -13,6 +13,9 @@
   }
   function $(sel) { return document.querySelector(sel); }
   function param(name) { return new URLSearchParams(location.search).get(name) || ''; }
+  /* 每個症狀頁是 <slug>.html；舊網址 symptom.html?slug=… 仍可用，會自動轉過去 */
+  function symUrl(slug) { return encodeURIComponent(slug) + '.html'; }
+  function fixUrl(u) { var m = /^symptom\.html\?slug=([\w-]+)(#.*)?$/.exec(u || ''); return m ? symUrl(m[1]) + (m[2] || '') : u; }
   var AREA = { head: '頭頸部', chest: '胸部', abdomen: '腹部', back: '背部', 'whole-body': '全身', skin: '皮膚', neuro: '腦和神經', limbs: '手腳', child: '兒童' };
   var AREA_ORDER = ['head', 'neuro', 'chest', 'abdomen', 'back', 'limbs', 'skin', 'whole-body', 'child'];
 
@@ -64,7 +67,7 @@
   }
   function symCards(list) {
     return '<ul class="sym-grid">' + list.map(function (s) {
-      return '<li><a class="sym-card" href="symptom.html?slug=' + esc(s.slug) + '">' + icon(s.slug) +
+      return '<li><a class="sym-card" href="' + esc(symUrl(s.slug)) + '">' + icon(s.slug) +
         '<span class="sym-t">' + esc(s.title) + (s.status !== 'published' ? ' <span class="chip-draft">草稿</span>' : '') + '</span>' +
         '<span class="sym-a">' + esc((s.aliases || []).slice(0, 3).join('・')) + '</span>' +
         '<span class="sym-go" aria-hidden="true">→</span></a></li>';
@@ -161,7 +164,7 @@
     if (!r.length) return compact ? '' : '';
     return '<ul class="results">' + r.map(function (x) {
       var s = x.symptom;
-      return '<li><a href="symptom.html?slug=' + esc(s.slug) + '"><span class="t">' + esc(s.title) + '</span>' + draftFlag(s) +
+      return '<li><a href="' + esc(symUrl(s.slug)) + '"><span class="t">' + esc(s.title) + '</span>' + draftFlag(s) +
         '<span class="a" style="display:block">也常說成：' + esc((s.aliases || []).slice(0, 5).join('、')) + '</span></a></li>';
     }).join('') + '</ul>';
   }
@@ -234,8 +237,10 @@
 
   var WIDE_MQ = '(min-width: 1180px)';
   function renderSymptom() {
-    var slug = param('slug');
+    var fixed = document.body.getAttribute('data-slug');
+    var slug = fixed || param('slug');
     var s = D.symptoms.filter(function (x) { return x.slug === slug; })[0];
+    if (s && !fixed) { location.replace(symUrl(slug) + location.hash); return; }
     if (!s) {
       document.title = '找不到頁面｜' + CFG.siteName;
       $('#main').innerHTML = '<div class="wrap"><h1>找不到這個頁面</h1><p>這個症狀頁不存在，或尚未完成醫師審核。</p>' +
@@ -354,7 +359,7 @@
       '<div class="cause-group"><h3>其他較常見的原因</h3>' + causeList(c.otherCommon) + '</div></div>' +
       locHtml,
       extra: (s.specialPopulations && s.specialPopulations.length ? '<h2>特別注意</h2>' + '<div class="cause-group">' + itemList(s.specialPopulations, srcIndex) + '</div>' : '') +
-      (s.links && s.links.length ? '<h2>延伸閱讀</h2><ul class="links">' + s.links.map(function (l) { return '<li><a href="' + esc(l.url) + '"' + (/^https?:/.test(l.url) ? ' rel="noopener" target="_blank"' : '') + '>' + esc(l.label) + '</a>' + (l.note ? '<br><span class="small muted">' + esc(l.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : ''),
+      (s.links && s.links.length ? '<h2>延伸閱讀</h2><ul class="links">' + s.links.map(function (l) { return '<li><a href="' + esc(fixUrl(l.url)) + '"' + (/^https?:/.test(l.url) ? ' rel="noopener" target="_blank"' : '') + '>' + esc(l.label) + '</a>' + (l.note ? '<br><span class="small muted">' + esc(l.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : ''),
       prep: '<h2 id="prepare">就醫前可以準備</h2><ul>' + s.visitPreparation.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul>',
       src:       '<h2 id="sources">審核與參考來源</h2><div class="meta"><dl>' +
       '<dt>審閱醫師</dt><dd>' + (s.reviewedBy ? esc(s.reviewedBy) + '（' + esc(s.reviewerCredentials) + '）' : '<span class="warn">尚未審核</span>') + '</dd>' +
@@ -424,7 +429,7 @@
         '<h2>' + esc(e.onThePhone.heading) + '</h2>' + itemList(e.onThePhone.items, srcIndex) +
         (e.cpr ? '<h2 id="cpr">' + esc(e.cpr.heading) + '</h2>' + (e.cpr.intro ? '<p>' + esc(e.cpr.intro) + '</p>' : '') + '<ol class="cpr-steps">' + e.cpr.items.map(function (it) { return '<li>' + esc(it.text) + refs(it.refs, srcIndex) + '</li>'; }).join('') + '</ol>' : '') +
         '<h2>' + esc(e.poisoning.heading) + '</h2>' + itemList(e.poisoning.items, srcIndex) +
-        '<p><a href="symptom.html?slug=poisoning">看「中毒、誤食」頁</a></p>' +
+        '<p><a href="' + symUrl('poisoning') + '">看「中毒、誤食」頁</a></p>' +
         childSection(e.childCpr, 'child-cpr', true) + childSection(e.childChoking, 'choking', true);
     }
     var contacts = CFG.otherContacts || [];
@@ -459,7 +464,7 @@
       '<p class="small">發布方式：在 <code>content/symptoms/&lt;slug&gt;.json</code> 填入 reviewedBy、reviewerCredentials、reviewedAt、nextReviewAt，並把 status 改為 "published"，再執行 build。</p>';
     R.pages.forEach(function (p) {
       html += '<div class="review-card"><h2 style="margin-top:0">' + esc(p.title) + ' <span class="draft-flag">' + esc(p.status) + '</span></h2>' +
-        (p.slug ? '<p><a href="symptom.html?slug=' + esc(p.slug) + '">開啟預覽</a></p>' : '<p><a href="emergency.html">開啟預覽</a></p>') +
+        (p.slug ? '<p><a href="' + esc(symUrl(p.slug)) + '">開啟預覽</a></p>' : '<p><a href="emergency.html">開啟預覽</a></p>') +
         '<p><strong>審查重點</strong></p><ul>' +
         '<li>☐ 危險徵象：「立即求助」清單是否完整、措辭民眾能懂</li>' +
         '<li>☐ 降級風險：有沒有任何敘述可能讓危急患者延後就醫</li>' +

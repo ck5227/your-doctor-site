@@ -1,7 +1,7 @@
 /* 由 scripts/build.mjs 產生，請勿手動修改。來源：content/ */
 window.YD = {
  "mode": "public",
- "builtAt": "2026-12-02T07:51:30.222Z",
+ "builtAt": "2026-12-02T07:57:57.003Z",
  "config": {
   "siteName": "你的醫生",
   "tagline": "依症狀了解可能疾病",
@@ -301,14 +301,6 @@ window.YD = {
    "type": "臨床指引",
    "checkedAt": "2026-11-10",
    "linkCheck": "ok"
-  },
-  "guideline-sepsis-2021": {
-   "publisher": "Crit Care Med 2021;49(11):e1063–e1143",
-   "title": "Evans L, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021",
-   "url": "https://doi.org/10.1097/CCM.0000000000005337",
-   "type": "臨床指引",
-   "checkedAt": "2026-11-10",
-   "linkCheck": "blocked"
   },
   "nfa-119": {
    "publisher": "內政部消防署",
@@ -14334,8 +14326,8 @@ window.YD = {
     "patternsIntro": "合併的症狀只是線索，不能用來自己判斷。只要有上方「立即求助」的任何一項，請立即撥打 119 或到急診。",
     "painPatterns": [
      {
-      "pattern": "發燒時突然全身僵硬、抽動、叫不醒，通常 2 到 3 分鐘停止，之後想睡或煩躁",
-      "text": "可能是熱性痙攣，常見於 6 個月到 6 歲的孩子。第一次發生一定要到醫院檢查。",
+      "pattern": "發燒時突然全身僵硬、抽動、叫不醒，通常不到 5 分鐘停止，之後想睡或煩躁",
+      "text": "可能是熱性痙攣，常見於 6 個月到 5 歲的孩子。第一次發生一定要到醫院檢查。",
       "refs": [
        "nhs-febrile"
       ]

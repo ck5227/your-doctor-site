@@ -1,7 +1,7 @@
 /* 由 scripts/build.mjs 產生，請勿手動修改。來源：content/ */
 window.YD = {
  "mode": "public",
- "builtAt": "2026-12-02T07:57:57.003Z",
+ "builtAt": "2026-12-02T08:14:15.338Z",
  "config": {
   "siteName": "你的醫生",
   "tagline": "依症狀了解可能疾病",
@@ -9606,7 +9606,16 @@ window.YD = {
    "reviewedBy": "潘麒亘",
    "reviewerCredentials": "急診醫學專科醫師、臨床毒物專科醫師",
    "reviewedAt": "2026-11-17",
-   "nextReviewAt": "2027-11-17"
+   "nextReviewAt": "2027-11-17",
+   "related": [
+    {
+     "heading": "想預防失智？",
+     "text": "哪些方法真的有研究證據？我們把常聽到的說法整理成實證地圖。",
+     "linkLabel": "看「顧好大腦 · 實證地圖」",
+     "url": "https://ck5227.github.io/dementia-shorts/evidence/",
+     "note": "外部網站：失智預防研究的實證整理，依判決與可信度排列；由 AI 整理並經獨立查核，不是逐頁醫師審核，內容不在本站的醫師審核範圍內。"
+    }
+   ]
   },
   {
    "slug": "weakness",

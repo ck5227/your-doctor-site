@@ -91,7 +91,7 @@
     var f = '<footer class="site-footer"><div class="wrap">' +
       '<nav aria-label="頁尾"><a href="symptoms.html">症狀索引</a><a href="emergency.html">緊急狀況</a>' +
       '<a href="about.html#purpose">網站用途</a><a href="about.html#review">內容審核方式</a><a href="about.html#references">參考網站</a><a href="about.html#privacy">隱私政策</a>' +
-      '<a href="https://ck5227.github.io/dementia-shorts/evidence/" target="_blank" rel="noopener">顧好大腦實證地圖</a>' +
+      '<a href="https://ck5227.github.io/dementia-shorts/evidence/" target="_blank" rel="noopener">失智預防實證地圖</a>' +
       (PREVIEW ? '<a href="review.html">審核清單</a>' : '') + '</nav>' +
       '<p>本網站提供一般衛教與就醫方向，不能取代醫師診斷。如果症狀嚴重或讓你擔心，請就醫；危急時請撥打 ' + esc(EM) + '。</p>' +
       '<p>內容版本：' + esc(CFG.contentUpdatedAt) + '・服務地區：' + esc(CFG.regionName) + '</p>' +
@@ -351,7 +351,12 @@
       extra: (s.specialPopulations && s.specialPopulations.length ? '<h2>特別注意</h2>' + '<div class="cause-group">' + itemList(s.specialPopulations, srcIndex) + '</div>' : '') +
       (s.links && s.links.length ? '<h2>延伸閱讀</h2><ul class="links">' + s.links.map(function (l) { return '<li><a href="' + esc(l.url) + '"' + (/^https?:/.test(l.url) ? ' rel="noopener" target="_blank"' : '') + '>' + esc(l.label) + '</a>' + (l.note ? '<br><span class="small muted">' + esc(l.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : ''),
       prep: '<h2 id="prepare">就醫前可以準備</h2><ul>' + s.visitPreparation.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul>',
-      src: '<h2 id="sources">審核與參考來源</h2><div class="meta"><dl>' +
+      src: (s.related && s.related.length ? s.related.map(function (r) {
+        return '<aside class="related-card" aria-label="' + esc(r.heading) + '"><span class="ext-tag">外部網站</span><h2>' + esc(r.heading) + '</h2><p>' + esc(r.text) + '</p>' +
+          '<a class="related-link" href="' + esc(r.url) + '" rel="noopener" target="_blank">' + esc(r.linkLabel) + '<span aria-hidden="true"> ↗</span><span class="skip">（另開新視窗）</span></a>' +
+          (r.note ? '<p class="small muted">' + esc(r.note) + '</p>' : '') + '</aside>';
+      }).join('') : '') +
+      '<h2 id="sources">審核與參考來源</h2><div class="meta"><dl>' +
       '<dt>審閱醫師</dt><dd>' + (s.reviewedBy ? esc(s.reviewedBy) + '（' + esc(s.reviewerCredentials) + '）' : '<span class="warn">尚未審核</span>') + '</dd>' +
       '<dt>最後審核</dt><dd>' + esc(s.reviewedAt || '—') + '</dd>' +
       '<dt>下次審核</dt><dd>' + esc(s.nextReviewAt || '—') + '</dd></dl>' +

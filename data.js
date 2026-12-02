@@ -1,7 +1,7 @@
 /* 由 scripts/build.mjs 產生，請勿手動修改。來源：content/ */
 window.YD = {
  "mode": "public",
- "builtAt": "2026-12-02T08:14:15.338Z",
+ "builtAt": "2026-12-02T09:48:59.864Z",
  "config": {
   "siteName": "你的醫生",
   "tagline": "依症狀了解可能疾病",

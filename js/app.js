@@ -325,13 +325,18 @@
     // 立即求助的重點：寬螢幕在右側欄，手機在底部固定列。
     var WIDE = true;
     var JUMP = { now: '<a href="#now">現在該怎麼做</a>', causes: '<a href="#causes">可能的原因</a>', prepare: '<a href="#prepare">就醫前準備</a>' };
+    var relatedHtml = s.related && s.related.length ? s.related.map(function (r) {
+        return '<aside class="related-card related-top" aria-label="' + esc(r.heading) + '"><span class="ext-tag">外部網站</span><h2 class="related-h">' + esc(r.heading) + '</h2><p>' + esc(r.text) + '</p>' +
+          '<a class="related-link" href="' + esc(r.url) + '" rel="noopener" target="_blank">' + esc(r.linkLabel) + '<span aria-hidden="true"> ↗</span><span class="skip">（另開新視窗）</span></a>' +
+          (r.note ? '<p class="small muted">' + esc(r.note) + '</p>' : '') + '</aside>';
+      }).join('') : '';
     var parts = {
       head: '<p class="crumb"><a href="symptoms.html">症狀索引</a> <span aria-hidden="true">/</span> ' + esc(AREA[s.bodyArea] || '') + '</p>' +
       (s.status !== 'published' ? '<p class="draft-flag" role="note">草稿・尚未經醫師審核，僅供內部預覽</p>' : '') +
       '<div class="sym-head">' + icon(s.slug) + '<h1>' + esc(s.title) + '</h1></div>' +
       '<p class="aliases">也常說成：' + esc(s.aliases.slice(0, 6).join('、')) + '</p>' +
       '<p class="audience">' + esc(s.audienceNote) + '</p>' +
-        '<nav class="jump' + (WIDE ? ' jump-wide' : '') + '" aria-label="本頁內容">' + (WIDE ? JUMP.causes + JUMP.prepare + JUMP.now : JUMP.now + JUMP.causes + JUMP.prepare) + '</nav>',
+        '<nav class="jump' + (WIDE ? ' jump-wide' : '') + '" aria-label="本頁內容">' + (WIDE ? JUMP.causes + JUMP.prepare + JUMP.now : JUMP.now + JUMP.causes + JUMP.prepare) + '</nav>' + relatedHtml,
       now: '<h2 id="now">現在該怎麼做</h2>' +
       levelCard('em', '立即求助', '⚠', a.emergency, srcIndex, emExtra) +
       levelCard('ur', '儘速就醫', '●', a.urgent, srcIndex) +
@@ -351,12 +356,7 @@
       extra: (s.specialPopulations && s.specialPopulations.length ? '<h2>特別注意</h2>' + '<div class="cause-group">' + itemList(s.specialPopulations, srcIndex) + '</div>' : '') +
       (s.links && s.links.length ? '<h2>延伸閱讀</h2><ul class="links">' + s.links.map(function (l) { return '<li><a href="' + esc(l.url) + '"' + (/^https?:/.test(l.url) ? ' rel="noopener" target="_blank"' : '') + '>' + esc(l.label) + '</a>' + (l.note ? '<br><span class="small muted">' + esc(l.note) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : ''),
       prep: '<h2 id="prepare">就醫前可以準備</h2><ul>' + s.visitPreparation.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul>',
-      src: (s.related && s.related.length ? s.related.map(function (r) {
-        return '<aside class="related-card" aria-label="' + esc(r.heading) + '"><span class="ext-tag">外部網站</span><h2>' + esc(r.heading) + '</h2><p>' + esc(r.text) + '</p>' +
-          '<a class="related-link" href="' + esc(r.url) + '" rel="noopener" target="_blank">' + esc(r.linkLabel) + '<span aria-hidden="true"> ↗</span><span class="skip">（另開新視窗）</span></a>' +
-          (r.note ? '<p class="small muted">' + esc(r.note) + '</p>' : '') + '</aside>';
-      }).join('') : '') +
-      '<h2 id="sources">審核與參考來源</h2><div class="meta"><dl>' +
+      src:       '<h2 id="sources">審核與參考來源</h2><div class="meta"><dl>' +
       '<dt>審閱醫師</dt><dd>' + (s.reviewedBy ? esc(s.reviewedBy) + '（' + esc(s.reviewerCredentials) + '）' : '<span class="warn">尚未審核</span>') + '</dd>' +
       '<dt>最後審核</dt><dd>' + esc(s.reviewedAt || '—') + '</dd>' +
       '<dt>下次審核</dt><dd>' + esc(s.nextReviewAt || '—') + '</dd></dl>' +

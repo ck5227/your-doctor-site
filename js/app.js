@@ -91,6 +91,7 @@
     var f = '<footer class="site-footer"><div class="wrap">' +
       '<nav aria-label="頁尾"><a href="symptoms.html">症狀索引</a><a href="emergency.html">緊急狀況</a>' +
       '<a href="about.html#purpose">網站用途</a><a href="about.html#review">內容審核方式</a><a href="about.html#references">參考網站</a><a href="about.html#privacy">隱私政策</a>' +
+      '<a href="https://ck5227.github.io/dementia-shorts/evidence/" target="_blank" rel="noopener">顧好大腦實證地圖</a>' +
       (PREVIEW ? '<a href="review.html">審核清單</a>' : '') + '</nav>' +
       '<p>本網站提供一般衛教與就醫方向，不能取代醫師診斷。如果症狀嚴重或讓你擔心，請就醫；危急時請撥打 ' + esc(EM) + '。</p>' +
       '<p>內容版本：' + esc(CFG.contentUpdatedAt) + '・服務地區：' + esc(CFG.regionName) + '</p>' +

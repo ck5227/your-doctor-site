@@ -36,7 +36,7 @@
   }
 
   // 身體部位與分泌物的字：錯一個字就是不同的症狀（脖子痛≠肚子痛、流鼻水≠流鼻血），不當成錯字容錯
-  var KEY = '頭臉眼耳鼻口嘴唇牙舌喉頸脖肩胸心肺肚腹胃腰背臀手腳腿膝踝指皮尿便血水痰屎';
+  var KEY = '頭臉眼耳鼻口嘴唇牙舌喉頸脖肩胸心肺肚腹胃腰背臀手腳腿膝踝指皮尿便血水痰屎麻癢';
   function keyCharDiffers(a, b) {
     if (a.length !== b.length) return false;
     for (var i = 0; i < a.length; i++) {

@@ -14,7 +14,7 @@
     s = String(s).normalize('NFKC').toLowerCase();
     var out = '';
     for (var i = 0; i < s.length; i++) { var c = s[i]; out += S2T[c] || c; }
-    out = out.replace(/臺/g, '台');
+    out = out.replace(/臺/g, '台').replace(/痲/g, '麻');
     out = out.replace(/[\s　.,，。、!！?？:：;；~～\-_/\\()（）「」『』"'`]+/g, '');
     for (var j = 0; j < FILLERS.length; j++) out = out.split(FILLERS[j]).join('');
     return out;

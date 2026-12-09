@@ -1,0 +1,15 @@
+{
+  "name": "你的醫生～依症狀了解可能疾病",
+  "short_name": "你的醫生",
+  "description": "依症狀了解可能疾病，先看現在該怎麼做：立即求助、今天就醫或安排門診。",
+  "lang": "zh-Hant-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FAFAF8",
+  "theme_color": "#FAFAF8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

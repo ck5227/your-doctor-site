@@ -149,7 +149,7 @@ section + section, .em-strip + section { margin-top: 40px; }
 
 /* 症狀頁 */
 .crumb { font-size: 13px; color: var(--faint); letter-spacing: .1em; }
-.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a { color: var(--muted); text-decoration: none; padding: 8px 0; }
 .crumb a:hover { color: var(--text); }
 .sym-head { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
 .sym-head .ico { width: 52px; height: 52px; padding: 11px; border-radius: 15px; background: var(--ink); color: #fff; flex: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 2px 6px rgba(25,25,23,.18); }
@@ -255,7 +255,8 @@ body[data-page="symptom"] .site-footer { padding-bottom: 110px; }
 .no-observe { font-size: 13.5px; color: var(--muted); padding: 2px 0 2px 12px; border-left: 2px solid var(--line); }
 
 sup.ref { white-space: nowrap; margin-left: 2px; line-height: 0; }
-sup.ref a { font-size: 10.5px; text-decoration: none; color: var(--faint); padding: 0 1px; }
+/* 行內元素的上下 padding 不會撐開行距，只放大手指點得到的範圍 */
+sup.ref a { font-size: 11.5px; text-decoration: none; color: var(--faint); padding: 9px 2px; }
 sup.ref a:hover { color: var(--text); }
 
 .qa { list-style: none; padding: 0; margin: 0; counter-reset: q; }

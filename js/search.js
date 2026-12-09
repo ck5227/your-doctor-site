@@ -35,6 +35,16 @@
     return prev[n];
   }
 
+  // 身體部位與分泌物的字：錯一個字就是不同的症狀（脖子痛≠肚子痛、流鼻水≠流鼻血），不當成錯字容錯
+  var KEY = '頭臉眼耳鼻口嘴唇牙舌喉頸脖肩胸心肺肚腹胃腰背臀手腳腿膝踝指皮尿便血水痰屎';
+  function keyCharDiffers(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] !== b[i] && (KEY.indexOf(a[i]) >= 0 || KEY.indexOf(b[i]) >= 0)) return true;
+    }
+    return false;
+  }
+
   function scoreTerm(q, term) {
     var t = normalize(term);
     if (!t) return 0;
@@ -42,7 +52,7 @@
     if (t.length >= 2 && q.indexOf(t) >= 0) return 85;          // 「我胸口悶好幾天」含「胸口悶」
     if (t.length === 1 && q.indexOf(t) >= 0 && q.length <= 3) return 70; // 「好喘」→「喘」
     if (q.length >= 2 && t.indexOf(q) >= 0) return 60;          // 「胸口」→「胸口悶」
-    if (q.length >= 3 && t.length >= 3 && editDistance(q, t) === 1) return 50; // 一字之差
+    if (q.length >= 3 && t.length >= 3 && editDistance(q, t) === 1 && !keyCharDiffers(q, t)) return 50; // 一字之差
     return 0;
   }
 

@@ -13,6 +13,7 @@
   }
   function $(sel) { return document.querySelector(sel); }
   function param(name) { return new URLSearchParams(location.search).get(name) || ''; }
+  function hashQuery() { var m = /^#q=(.*)$/.exec(location.hash); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
   /* 每個症狀頁是 <slug>.html；舊網址 symptom.html?slug=… 仍可用，會自動轉過去 */
   function symUrl(slug) { return encodeURIComponent(slug) + '.html'; }
   function fixUrl(u) { var m = /^symptom\.html\?slug=([\w-]+)(#.*)?$/.exec(u || ''); return m ? symUrl(m[1]) + (m[2] || '') : u; }
@@ -127,7 +128,7 @@
       '<p class="eyebrow">症狀衛教・醫師審核</p>' +
       '<h1>哪裡不舒服？<br>先找到下一步。</h1>' +
       '<p class="lead">用你自己的話描述症狀，先看到現在該怎麼做，再了解可能的原因。</p>' +
-      '<form class="search" role="search" action="symptoms.html" method="get">' +
+      '<form class="search" role="search">' +
       '<label for="q" class="skip">描述你的症狀</label>' +
       '<span class="search-field"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>' +
       '<input id="q" name="q" type="search" autocomplete="off" placeholder="例如：胸口悶" aria-describedby="q-hint"></span>' +
@@ -150,6 +151,12 @@
       var r = YDSearch.search(D.symptoms, input.value);
       live.innerHTML = input.value.trim() ? resultList(r, true) : '';
     });
+    // 搜尋的字放在網址的 # 後面：這一段只留在瀏覽器裡，不會傳到主機（隱私政策：搜尋內容不傳送到伺服器）
+    input.form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var v = input.value.trim();
+      location.href = 'symptoms.html' + (v ? '#q=' + encodeURIComponent(v) : '');
+    });
     var box = $('#home-cards');
     [].forEach.call(document.querySelectorAll('.area-chip'), function (b) {
       b.addEventListener('click', function () {
@@ -171,7 +178,9 @@
 
   /* ---------- 症狀索引 ---------- */
   function renderIndex() {
-    var q = param('q');
+    var q = hashQuery() || param('q');
+    // 舊連結 symptoms.html?q=… 改放到 # 後面，之後重新整理或分享都不會再把搜尋的字傳到主機
+    if (param('q') && history.replaceState) history.replaceState(null, '', 'symptoms.html#q=' + encodeURIComponent(q));
     var html = '<div class="wrap"><h1>症狀索引</h1>' +
       '<form class="search" role="search" onsubmit="return false">' +
       '<label for="q" class="skip">搜尋症狀</label>' +

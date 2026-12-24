@@ -5,6 +5,7 @@
   var PREVIEW = D.mode === 'preview';
   var CFG = D.config;
   var EM = CFG.emergency.primary.number;
+  var PAGE = document.body.getAttribute('data-page');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -12,6 +13,7 @@
     });
   }
   function $(sel) { return document.querySelector(sel); }
+  var NEWWIN = '<span class="skip">（另開新視窗）</span>';
   function param(name) { return new URLSearchParams(location.search).get(name) || ''; }
   function hashQuery() { var m = /^#q=(.*)$/.exec(location.hash); try { return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
   /* 每個症狀頁是 <slug>.html；舊網址 symptom.html?slug=… 仍可用，會自動轉過去 */
@@ -83,11 +85,11 @@
         ' <a href="review.html">審核清單</a></div></div>';
     }
     h += '<header class="site-header"><div class="wrap">' +
-      '<a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span><span class="brand-text">' + esc(CFG.siteName) + '<small>' + esc(CFG.tagline) + '</small></span></a>' +
+      '<a class="brand" href="index.html" aria-label="' + esc(CFG.siteName) + '：回首頁"><span class="brand-dot" aria-hidden="true"></span><span class="brand-text">' + esc(CFG.siteName) + '<small>' + esc(CFG.tagline) + '</small></span></a>' +
       '<nav class="nav" aria-label="主要導覽">' +
-      '<a class="navlink hide-sm" href="symptoms.html">症狀索引</a>' +
-      '<a class="navlink hide-sm" href="about.html">關於</a>' +
-      '<a class="em-pill" href="emergency.html" aria-label="緊急狀況怎麼辦，撥打 ' + esc(EM) + '"><span aria-hidden="true">⚠</span>緊急 ' + esc(EM) + '</a>' +
+      '<a class="navlink" href="symptoms.html"' + (PAGE === 'index' ? ' aria-current="page"' : '') + '>症狀<span class="hide-xs">索引</span></a>' +
+      '<a class="navlink hide-sm" href="about.html"' + (PAGE === 'about' ? ' aria-current="page"' : '') + '>關於</a>' +
+      '<a class="em-pill" href="emergency.html" aria-label="緊急狀況怎麼辦，撥打 ' + esc(EM) + '"><span class="em-ico" aria-hidden="true">⚠</span>緊急 ' + esc(EM) + '</a>' +
       '</nav></div></header>';
     document.body.insertAdjacentHTML('afterbegin', h);
   }
@@ -95,7 +97,7 @@
     var f = '<footer class="site-footer"><div class="wrap">' +
       '<nav aria-label="頁尾"><a href="symptoms.html">症狀索引</a><a href="emergency.html">緊急狀況</a>' +
       '<a href="about.html#purpose">網站用途</a><a href="about.html#review">內容審核方式</a><a href="about.html#references">參考網站</a><a href="about.html#privacy">隱私政策</a>' +
-      '<a href="https://brain.tox.tw/" target="_blank" rel="noopener">失智預防實證地圖</a>' +
+      '<a href="https://brain.tox.tw/" target="_blank" rel="noopener">失智預防實證地圖' + NEWWIN + '</a>' +
       (PREVIEW ? '<a href="review.html">審核清單</a>' : '') + '</nav>' +
       '<p>本網站提供一般衛教與就醫方向，不能取代醫師診斷。如果症狀嚴重或讓你擔心，請就醫；危急時請撥打 ' + esc(EM) + '。</p>' +
       '<p>內容版本：' + esc(CFG.contentUpdatedAt) + '・服務地區：' + esc(CFG.regionName) + '</p>' +
@@ -121,7 +123,7 @@
         return '<button type="button" class="area-chip" data-area="' + esc(a) + '" aria-pressed="false">' + esc(AREA[a]) + '<span>' + n + '</span></button>';
       }).join('') + '</div>';
     var cards = list.length
-      ? chips + '<div id="home-cards">' + symCards(list) + '</div>'
+      ? chips + '<p id="area-status" class="skip" role="status"></p><div id="home-cards">' + symCards(list) + '</div>'
       : '<div class="notice"><p><strong>症狀頁正在醫師審核中，尚未開放。</strong></p><p class="small muted">我們只公開經醫師審核的內容。現在如果身體不舒服，請就醫或諮詢醫療人員；危急時請撥打 ' + esc(EM) + '。</p></div>';
     $('#main').innerHTML =
       '<section class="hero"><div class="wrap">' +
@@ -134,23 +136,21 @@
       '<input id="q" name="q" type="search" autocomplete="off" placeholder="例如：胸口悶" aria-describedby="q-hint"></span>' +
       '<button type="submit">搜尋</button></form>' +
       '<p id="q-hint" class="hint">可以輸入口語說法；本網站不會記錄你輸入的內容。</p>' +
-      '<div id="live" aria-live="polite"></div>' +
+      '<p id="q-status" class="skip" role="status"></p>' +
+      '<div id="live"></div>' +
       '</div></section>' +
       '<div class="wrap">' +
-      '<section aria-labelledby="common-h"><p class="eyebrow" id="common-h">依部位找症狀</p>' + cards + '</section>' +
+      '<section aria-labelledby="common-h"><h2 class="eyebrow" id="common-h">依部位找症狀</h2>' + cards + '</section>' +
       emStrip('胸痛、很喘、叫不醒、中風徵兆？不要等，立即撥打 ' + EM + '。') +
-      '<section aria-labelledby="how-h"><p class="eyebrow" id="how-h">怎麼使用</p><ol class="steps">' +
+      '<section aria-labelledby="how-h"><h2 class="eyebrow" id="how-h">怎麼使用</h2><ol class="steps">' +
       '<li><span class="step-n">01</span><strong>描述症狀</strong><span>用平常說話的方式輸入，例如「胸口悶」。</span></li>' +
       '<li><span class="step-n">02</span><strong>先看就醫建議</strong><span>立即求助、今天就醫，或儘快安排門診。</span></li>' +
       '<li><span class="step-n">03</span><strong>再了解可能原因</strong><span>醫師會考慮的方向與就醫前的準備。</span></li>' +
       '</ol>' +
       '<p class="small muted">內容由醫師審核並列出參考來源，不能取代醫師診斷。<a href="about.html#review">內容審核方式</a>・<a href="about.html#privacy">隱私政策</a></p></section>' +
       '</div>';
-    var input = $('#q'), live = $('#live');
-    input.addEventListener('input', function () {
-      var r = YDSearch.search(D.symptoms, input.value);
-      live.innerHTML = input.value.trim() ? resultList(r, true) : '';
-    });
+    var input = $('#q');
+    bindSearch(input, $('#live'), $('#q-status'));
     // 搜尋的字放在網址的 # 後面：這一段只留在瀏覽器裡，不會傳到主機（隱私政策：搜尋內容不傳送到伺服器）
     input.form.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -162,18 +162,73 @@
       b.addEventListener('click', function () {
         var a = b.getAttribute('data-area');
         [].forEach.call(document.querySelectorAll('.area-chip'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        box.innerHTML = symCards(a ? list.filter(function (s) { return s.bodyArea === a; }) : list);
+        var shown = a ? list.filter(function (s) { return s.bodyArea === a; }) : list;
+        box.innerHTML = symCards(shown);
+        var st = $('#area-status');
+        if (st) st.textContent = '顯示' + (a ? AREA[a] : '全部') + '的 ' + shown.length + ' 個症狀';
       });
     });
   }
 
-  function resultList(r, compact) {
-    if (!r.length) return compact ? '' : '';
+  /* 緊急協助頁的段落也可以搜尋（CPR、噎到、打 119）。這裡只是導覽用的說法對照，不含醫療判斷。 */
+  function extraPages() {
+    var e = D.emergency, out = [];
+    if (!e) return out;
+    if (e.cpr) out.push({ url: 'emergency.html#cpr', title: e.cpr.heading, aliases: ['CPR', '心肺復甦術', '心肺復甦', 'AED', '電擊器', '壓胸', '沒有呼吸', '沒呼吸', '沒有心跳', '沒心跳', '急救'] });
+    if (e.childCpr) out.push({ url: 'emergency.html#child-cpr', title: e.childCpr.heading, aliases: ['兒童CPR', '嬰兒CPR', '小孩CPR', '寶寶沒有呼吸', '小孩沒有呼吸'] });
+    if (e.childChoking) out.push({ url: 'emergency.html#choking', title: e.childChoking.heading, aliases: ['噎到', '哽到', '哽塞', '異物哽塞', '卡喉嚨', '哈姆立克', '小孩噎到', '寶寶噎到'] });
+    if (e.onThePhone) out.push({ url: 'emergency.html#on-the-phone', title: e.onThePhone.heading, aliases: ['119', '112', '救護車', '叫救護車', '報案'] });
+    return out;
+  }
+  function resultList(r) {
     return '<ul class="results">' + r.map(function (x) {
       var s = x.symptom;
-      return '<li><a href="' + esc(symUrl(s.slug)) + '"><span class="t">' + esc(s.title) + '</span>' + draftFlag(s) +
-        '<span class="a" style="display:block">也常說成：' + esc((s.aliases || []).slice(0, 5).join('、')) + '</span></a></li>';
+      if (s.url) {
+        return '<li><a href="' + esc(s.url) + '"><span class="t">' + esc(s.title) + '</span>' +
+          '<span class="a">在「緊急狀況怎麼辦」頁</span></a></li>';
+      }
+      return '<li><a href="' + esc(symUrl(s.slug)) + (x.cause ? '#causes' : '') + '"><span class="t">' + esc(s.title) + '</span>' + draftFlag(s) +
+        (x.cause ? '<span class="a">可能的原因提到：' + esc(x.matched) + '</span>'
+                 : '<span class="a">也常說成：' + esc((s.aliases || []).slice(0, 5).join('、')) + '</span>') + '</a></li>';
     }).join('') + '</ul>';
+  }
+  /* 回傳 { html, count }：症狀頁與緊急頁段落（口語說法命中）在前；
+     疾病名另外列在下面，並說明「只是該頁有提到」，避免被當成診斷。 */
+  function searchPanel(v) {
+    v = (v || '').trim();
+    if (!v) return { html: '', count: 0 };
+    var r = YDSearch.search(D.symptoms, v);
+    var ex = YDSearch.search(extraPages(), v);
+    var seen = {};
+    r.forEach(function (x) { seen[x.symptom.slug] = true; });
+    var causes = YDSearch.searchCauses(D.symptoms, v).filter(function (x) { return !seen[x.symptom.slug]; }).slice(0, 6);
+    causes.forEach(function (x) { x.cause = true; });
+    var main = ex.concat(r), html = '';
+    if (main.length) html += '<p class="small muted">「' + esc(v) + '」的搜尋結果：</p>' + resultList(main);
+    if (causes.length) {
+      html += '<p class="small muted cause-note">' + (main.length ? '另外，' : '沒有「' + esc(v) + '」的症狀頁，但') +
+        '下列症狀頁的「可能的原因」有提到「' + esc(v) + '」。這不代表你就是這個病，請從自己的症狀看起：</p>' + resultList(causes);
+    }
+    if (!main.length && !causes.length) {
+      html = '<div class="notice"><p><strong>找不到「' + esc(v) + '」相關的頁面。</strong></p>' +
+        '<p class="small">本網站不會猜測診斷。請試試其他說法，例如身體部位加上感覺（「肚子痛」「胸口悶」），或從下方的身體部位找。</p>' +
+        '<p class="small">如果症狀很嚴重、突然發生，或讓你很擔心，請就醫或諮詢醫療人員；危急時請撥打 ' + esc(EM) + '（<a href="emergency.html">緊急狀況怎麼辦</a>）。</p></div>';
+    }
+    return { html: html, count: main.length + causes.length };
+  }
+  /* 把搜尋框接上結果區：結果區不朗讀整份清單，只用一行狀態告訴螢幕報讀器找到幾筆 */
+  function bindSearch(input, out, status) {
+    var timer;
+    function run() {
+      var p = searchPanel(input.value);
+      out.innerHTML = p.html;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        status.textContent = input.value.trim() ? (p.count ? '找到 ' + p.count + ' 個相關頁面' : '找不到相關的頁面') : '';
+      }, 500);
+    }
+    input.addEventListener('input', run);
+    return run;
   }
 
   /* ---------- 症狀索引 ---------- */
@@ -186,7 +241,8 @@
       '<label for="q" class="skip">搜尋症狀</label>' +
       '<input id="q" type="search" autocomplete="off" placeholder="輸入症狀或口語說法" value="' + esc(q) + '">' +
       '<button type="submit">搜尋</button></form>' +
-      '<div id="out" aria-live="polite"></div>' +
+      '<p id="q-status" class="skip" role="status"></p>' +
+      '<div id="out"></div>' +
       '<h2>依身體部位</h2>';
     if (!D.symptoms.length) {
       html += '<div class="notice"><p>目前尚無經醫師審核發布的症狀頁。</p></div>';
@@ -194,26 +250,15 @@
       AREA_ORDER.forEach(function (a) {
         var items = D.symptoms.filter(function (s) { return s.bodyArea === a; });
         if (!items.length) return;
-        html += '<p class="eyebrow" style="margin-top:28px">' + esc(AREA[a]) + '</p>' + symCards(items);
+        html += '<h3 class="eyebrow" style="margin-top:28px">' + esc(AREA[a]) + '</h3>' + symCards(items);
       });
     }
     html += emStrip() + '</div>';
     $('#main').innerHTML = html;
-    var input = $('#q'), out = $('#out');
-    function run() {
-      var v = input.value.trim();
-      if (!v) { out.innerHTML = ''; return; }
-      var r = YDSearch.search(D.symptoms, v);
-      if (r.length) {
-        out.innerHTML = '<p class="small muted">「' + esc(v) + '」的搜尋結果：</p>' + resultList(r);
-      } else {
-        out.innerHTML = '<div class="notice" role="status"><p><strong>找不到「' + esc(v) + '」相關的頁面。</strong></p>' +
-          '<p class="small">本網站不會猜測診斷。請試試其他說法，例如身體部位加上感覺（「肚子痛」「胸口悶」），或從下方的身體部位找。</p>' +
-          '<p class="small">如果症狀很嚴重、突然發生，或讓你很擔心，請就醫或諮詢醫療人員；危急時請撥打 ' + esc(EM) + '（<a href="emergency.html">緊急狀況怎麼辦</a>）。</p></div>';
-      }
-    }
-    input.addEventListener('input', run);
-    input.form.addEventListener('submit', run);
+    var input = $('#q');
+    var run = bindSearch(input, $('#out'), $('#q-status'));
+    input.form.addEventListener('submit', function () { run(); input.blur(); });
+    window.addEventListener('hashchange', function () { var h = hashQuery(); if (h && h !== input.value) { input.value = h; run(); } });
     run();
   }
 
@@ -350,7 +395,7 @@
       '<div class="sym-head">' + icon(s.slug) + '<h1>' + esc(s.title) + '</h1></div>' +
       '<p class="aliases">也常說成：' + esc(s.aliases.slice(0, 6).join('、')) + '</p>' +
       '<p class="audience">' + esc(s.audienceNote) + '</p>' +
-        '<nav class="jump' + (WIDE ? ' jump-wide' : '') + '" aria-label="本頁內容">' + (WIDE ? JUMP.causes + JUMP.prepare + JUMP.now : JUMP.now + JUMP.causes + JUMP.prepare) + '</nav>' + relatedHtml,
+        '<nav class="jump" aria-label="本頁內容">' + JUMP.now + JUMP.causes + JUMP.prepare + '</nav>' + relatedHtml,
       now: '<h2 id="now">現在該怎麼做</h2>' +
       levelCard('em', '立即求助', '⚠', a.emergency, srcIndex, emExtra) +
       levelCard('ur', '儘速就醫', '●', a.urgent, srcIndex) +
@@ -376,7 +421,7 @@
       '<dt>下次審核</dt><dd>' + esc(s.nextReviewAt || '—') + '</dd></dl>' +
       '<ol class="sources">' + s.sources.map(function (id, i) {
         var src = D.sources[id];
-        return '<li id="src-' + (i + 1) + '">' + esc(src.publisher) + '. ' + esc(src.title) + '. <a href="' + esc(src.url) + '" rel="noopener" target="_blank">' + esc(src.url) + '</a></li>';
+        return '<li id="src-' + (i + 1) + '">' + esc(src.publisher) + '. ' + esc(src.title) + '. <a href="' + esc(src.url) + '" rel="noopener" target="_blank">' + esc(src.url) + NEWWIN + '</a></li>';
       }).join('') + '</ol>' +
       '<p class="small muted">本頁為依上述來源獨立撰寫的繁體中文衛教內容，並非翻譯。</p>' +
       (feedback ? '<p>' + feedback + '</p>' : '') + '</div>'
@@ -435,7 +480,7 @@
       });
       if (e.status !== 'published') html += '<p class="draft-flag" role="note">以下內容為草稿・尚未經醫師審核</p>';
       html += '<h2>' + esc(e.callWhen.heading) + '</h2><div class="level em">' + itemList(e.callWhen.items, srcIndex) + '</div>' +
-        '<h2>' + esc(e.onThePhone.heading) + '</h2>' + itemList(e.onThePhone.items, srcIndex) +
+        '<h2 id="on-the-phone">' + esc(e.onThePhone.heading) + '</h2>' + itemList(e.onThePhone.items, srcIndex) +
         (e.cpr ? '<h2 id="cpr">' + esc(e.cpr.heading) + '</h2>' + (e.cpr.intro ? '<p>' + esc(e.cpr.intro) + '</p>' : '') + '<ol class="cpr-steps">' + e.cpr.items.map(function (it) { return '<li>' + esc(it.text) + refs(it.refs, srcIndex) + '</li>'; }).join('') + '</ol>' : '') +
         '<h2>' + esc(e.poisoning.heading) + '</h2>' + itemList(e.poisoning.items, srcIndex) +
         '<p><a href="' + symUrl('poisoning') + '">看「中毒、誤食」頁</a></p>' +
@@ -455,7 +500,7 @@
         '<dt>下次審核</dt><dd>' + esc(e.nextReviewAt || '—') + '</dd></dl>' +
         '<ol class="sources">' + srcList.map(function (id, i) {
           var s = D.sources[id];
-          return '<li id="src-' + (i + 1) + '">' + esc(s.publisher) + '. ' + esc(s.title) + '. <a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s.url) + '</a></li>';
+          return '<li id="src-' + (i + 1) + '">' + esc(s.publisher) + '. ' + esc(s.title) + '. <a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s.url) + NEWWIN + '</a></li>';
         }).join('') + '</ol>' +
         (CFG.feedbackEmail ? '<p><a href="mailto:' + esc(CFG.feedbackEmail) + '?subject=' + encodeURIComponent('內容回報：緊急狀況怎麼辦') + '">回報內容錯誤或過時</a></p>' : '') +
         '</div>';
@@ -508,12 +553,11 @@
       var r = s.siteReference;
       return '<li><strong>' + esc(r.label || s.title) + '</strong>　<span class="small muted">' + esc(s.publisher) + '</span>' +
         '<div class="why">本站借鑑：' + esc(r.learnedFrom) + '</div>' +
-        '<div class="small"><a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s.url) + '</a></div></li>';
+        '<div class="small"><a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s.url) + NEWWIN + '</a></div></li>';
     }).join('') + '</ol>';
   }
 
   header();
   footer();
-  var page = document.body.getAttribute('data-page');
-  ({ home: renderHome, index: renderIndex, symptom: renderSymptom, emergency: renderEmergency, review: renderReview, about: renderAbout }[page] || function () {})();
+  ({ home: renderHome, index: renderIndex, symptom: renderSymptom, emergency: renderEmergency, review: renderReview, about: renderAbout }[PAGE] || function () {})();
 })();

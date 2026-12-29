@@ -176,6 +176,7 @@
     if (!e) return out;
     if (e.cpr) out.push({ url: 'emergency.html#cpr', title: e.cpr.heading, aliases: ['CPR', '心肺復甦術', '心肺復甦', 'AED', '電擊器', '壓胸', '沒有呼吸', '沒呼吸', '沒有心跳', '沒心跳', '急救'] });
     if (e.childCpr) out.push({ url: 'emergency.html#child-cpr', title: e.childCpr.heading, aliases: ['兒童CPR', '嬰兒CPR', '小孩CPR', '寶寶沒有呼吸', '小孩沒有呼吸'] });
+    if (e.adultChoking) out.push({ url: 'emergency.html#adult-choking', title: e.adultChoking.heading, aliases: ['噎到', '哽到', '哽塞', '異物哽塞', '卡喉嚨', '哈姆立克', '大人噎到', '成人噎到'] });
     if (e.childChoking) out.push({ url: 'emergency.html#choking', title: e.childChoking.heading, aliases: ['噎到', '哽到', '哽塞', '異物哽塞', '卡喉嚨', '哈姆立克', '小孩噎到', '寶寶噎到'] });
     if (e.onThePhone) out.push({ url: 'emergency.html#on-the-phone', title: e.onThePhone.heading, aliases: ['119', '112', '救護車', '叫救護車', '報案'] });
     return out;
@@ -475,7 +476,7 @@
       '<p><strong>' + esc(EM) + '</strong>：' + esc(CFG.emergency.primary.label) + '，24 小時服務。</p>' +
       (fb ? '<p><strong>' + esc(fb.number) + '</strong>：' + esc(fb.label) + '。</p>' : '');
     if (e) {
-      [e.callWhen, e.onThePhone, e.cpr, e.poisoning, e.childCpr, e.childChoking].filter(Boolean).forEach(function (b) {
+      [e.callWhen, e.onThePhone, e.cpr, e.poisoning, e.adultChoking, e.childCpr, e.childChoking].filter(Boolean).forEach(function (b) {
         b.items.forEach(function (it) { (it.refs || []).forEach(function (id) { if (!srcIndex[id]) { srcList.push(id); srcIndex[id] = srcList.length; } }); });
       });
       if (e.status !== 'published') html += '<p class="draft-flag" role="note">以下內容為草稿・尚未經醫師審核</p>';
@@ -484,7 +485,7 @@
         (e.cpr ? '<h2 id="cpr">' + esc(e.cpr.heading) + '</h2>' + (e.cpr.intro ? '<p>' + esc(e.cpr.intro) + '</p>' : '') + '<ol class="cpr-steps">' + e.cpr.items.map(function (it) { return '<li>' + esc(it.text) + refs(it.refs, srcIndex) + '</li>'; }).join('') + '</ol>' : '') +
         '<h2>' + esc(e.poisoning.heading) + '</h2>' + itemList(e.poisoning.items, srcIndex) +
         '<p><a href="' + symUrl('poisoning') + '">看「中毒、誤食」頁</a></p>' +
-        childSection(e.childCpr, 'child-cpr', true) + childSection(e.childChoking, 'choking', true);
+        childSection(e.adultChoking, 'adult-choking', true) + childSection(e.childCpr, 'child-cpr', true) + childSection(e.childChoking, 'choking', true);
     }
     var contacts = CFG.otherContacts || [];
     if (contacts.length) {

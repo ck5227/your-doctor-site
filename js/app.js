@@ -407,6 +407,7 @@
       prep: '<h2 id="prepare">就醫前可以準備</h2><ul>' + s.visitPreparation.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '</ul>',
       src:       '<h2 id="sources">審核與參考來源</h2><div class="meta"><dl>' +
       '<dt>審閱醫師</dt><dd>' + (s.reviewedBy ? esc(s.reviewedBy) + '（' + esc(s.reviewerCredentials) + '）' : '<span class="warn">尚未審核</span>') + '</dd>' +
+      '<dt>內容更新</dt><dd>' + esc(s.updatedAt || '—') + '</dd>' +
       '<dt>最後審核</dt><dd>' + esc(s.reviewedAt || '—') + '</dd>' +
       '<dt>下次審核</dt><dd>' + esc(s.nextReviewAt || '—') + '</dd></dl>' +
       '<ol class="sources">' + s.sources.map(function (id, i) {
@@ -486,6 +487,7 @@
     if (e) {
       html += '<h2 id="sources">審核與參考來源</h2><div class="meta"><dl>' +
         '<dt>審閱醫師</dt><dd>' + (e.reviewedBy ? esc(e.reviewedBy) + '（' + esc(e.reviewerCredentials) + '）' : '<span class="warn">尚未審核</span>') + '</dd>' +
+        '<dt>內容更新</dt><dd>' + esc(e.updatedAt || '—') + '</dd>' +
         '<dt>最後審核</dt><dd>' + esc(e.reviewedAt || '—') + '</dd>' +
         '<dt>下次審核</dt><dd>' + esc(e.nextReviewAt || '—') + '</dd></dl>' +
         '<ol class="sources">' + srcList.map(function (id, i) {
